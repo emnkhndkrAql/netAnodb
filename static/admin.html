@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#20252d;--card:#282f3a;--inp:#1c2128;--line:#3d4654;--tx:#f3f5f8;--mut:#aeb7c4;--blue:#0f62fe;--blue-h:#0353e9}
+*{box-sizing:border-box}
+body{font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--tx);max-width:760px;margin:38px auto;padding:0 18px}
+h2{font-weight:600;letter-spacing:-.015em}
+input,button{padding:9px 12px;border-radius:2px;border:1px solid var(--line);background:var(--inp);color:var(--tx);font-size:13px;font-family:"IBM Plex Mono",monospace}
+input:focus{outline:none;border-color:var(--blue)}
+button{background:var(--blue);border-color:var(--blue);color:#fff;font-family:"IBM Plex Sans",sans-serif;font-weight:600;cursor:pointer;margin:4px 6px 4px 0}
+button:hover{background:var(--blue-h);border-color:var(--blue-h)}
+.card{background:var(--card);border:1px solid var(--line);padding:18px;border-radius:3px;margin:14px 0}
+td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);font-size:13px;font-family:"IBM Plex Mono",monospace}
+pre{white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mut)}
+a{color:#8ab4ff;text-decoration:none}a:hover{text-decoration:underline}
+</style></head><body>
+<h2>Admin Panel</h2>
+<input type="password" id="pw" placeholder="Admin password"><button onclick="load()">Login</button>
+<div class="card" id="box" style="display:none">
+  <table id="sm"></table>
+  <div style="margin-top:12px">
+    <button onclick="dl('csv')">Download CSV</button>
+    <button onclick="dl('json')">Download JSON</button>
+    <button onclick="rt()">Retrain with collected data</button>
+  </div>
+  <pre id="out"></pre>
+</div>
+<p><a href="/">&larr; Back to site</a></p>
+<script>const $=id=>document.getElementById(id),H=()=>({"x-admin-token":$("pw").value});
+async function load(){const r=await fetch("/api/admin/summary",{headers:H()});if(!r.ok){alert("Wrong password");return}const s=await r.json();$("box").style.display="block";$("sm").innerHTML=Object.entries(s).map(([k,v])=>`<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join("")}
+async function dl(f){const r=await fetch("/api/admin/export?fmt="+f,{headers:H()});if(!r.ok){alert("Failed");return}const b=await r.blob(),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="traffic_data."+f;a.click()}
+async function rt(){$("out").textContent="Retraining... (a few minutes)";const r=await fetch("/api/admin/retrain",{method:"POST",headers:H()});$("out").textContent=JSON.stringify(await r.json(),null,2);load()}</script></body></html>
